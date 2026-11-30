@@ -17,7 +17,7 @@ Branch: `tweets-enrichment`. Do not commit `data/` or `results/` per data protec
 - [ ] `72_tweets_entity_linking.ipynb` -- RUNNING in background (~50 min): FP rate 17.2% at threshold 0.30 (user approved), applying filter to full 1.57M dataset + GOOG/GOOGL dual-class merge
 - [x] `73_tweets_classification.ipynb` -- DONE. RULE 1a guard PASSED (max abs diff 1.8e-7). 1,305,987 tweets classified. Found+fixed a precision bug: iterrows() on numeric-only (tweet_id+scores) frame silently upcasts 18-19 digit tweet_id to float64, colliding distinct ids.
 - [x] `74_tweets_emotion_profiles.ipynb` + FREEZE_params.json -- DONE. RULE 1b guard PASSED. 8,532 primary firm-days (>=10 tweets). Fixed a check-cell bug (Series.between() returns False not NaN for NaN input, so fillna(0) was a no-op and wrongly failed on variant B's expected burn-in NaNs).
-- [ ] `75_combined_peaks.ipynb` -- drafted, running
+- [x] `75_combined_peaks.ipynb` -- DONE. 98 news peaks, 416 tweet peaks (F x W, post burn-in). C3: 82 both / 16 news_only / 334 tweet_only. Median onset_lead_days=-1 (tweets lead). category_agree=52.4%. C1=405, C2=385 peaks (sanity-consistent with C3).
 - [ ] `76_peak_comparison_validation.ipynb` (includes `handread_tweet_peaks.csv`, blind LLM labelling pass)
 - [ ] `77_tweets_event_study.ipynb` (only if >=30 peaks/group, else descriptive table + stop)
 
