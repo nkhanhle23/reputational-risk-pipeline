@@ -12,11 +12,11 @@ Branch: `tweets-enrichment`. Do not commit `data/` or `results/` per data protec
 - [ ] Pick dataset per the rule (most eligible firm-days; ties go to clearer license; skip if license forbids research use)
 
 ## Phase 1: Notebooks (new files only)
-- [ ] `70_tweets_dataset_audit.ipynb` + `70_audit_REPORT.md` -- GATE: >=3 firms and >=40 news peaks in overlap, else stop
-- [ ] `71_tweets_clean_filter.ipynb` + `filtering_log_tweets.json`
-- [ ] `72_tweets_entity_linking.ipynb`
-- [ ] `73_tweets_classification.ipynb`
-- [ ] `74_tweets_emotion_profiles.ipynb` + `results/phase_vi_tweets/FREEZE_params.json` (sha256, freezes params for 75-77)
+- [x] `70_tweets_dataset_audit.ipynb` + `70_audit_REPORT.md` -- GATE PASSED (4 firms, 98 peaks). Chose mjw/stock_market_tweets.
+- [x] `71_tweets_clean_filter.ipynb` + `filtering_log_tweets.json` -- 1,700,641 raw -> 1,568,131 cleaned
+- [ ] `72_tweets_entity_linking.ipynb` -- RUNNING in background (~50 min): FP rate 17.2% at threshold 0.30 (user approved), applying filter to full 1.57M dataset + GOOG/GOOGL dual-class merge
+- [ ] `73_tweets_classification.ipynb` -- RUNNING (2nd attempt, 2hr timeout + chunk caching after 1st attempt timed out at 40min)
+- [ ] `74_tweets_emotion_profiles.ipynb` + FREEZE_params.json -- DRAFTED, not yet run (depends on 73 output). RULE 1b regression guard confirmed (1774 peaks reproduced via src/peak_utils.py).
 - [ ] `75_combined_peaks.ipynb`
 - [ ] `76_peak_comparison_validation.ipynb` (includes `handread_tweet_peaks.csv`, blind LLM labelling pass)
 - [ ] `77_tweets_event_study.ipynb` (only if >=30 peaks/group, else descriptive table + stop)
