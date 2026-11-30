@@ -22,7 +22,7 @@ Branch: `tweets-enrichment`. Do not commit `data/` or `results/` per data protec
 - [x] `77_tweets_event_study.ipynb` -- DONE. Gate FAILED (news_only=16 < 30 minimum; both=82, tweet_only=334 OK). Wrote descriptive table only, no CAR/BMP/Wilcoxon computed, per spec.
 
 ## Phase 2: Finish
-- [ ] `results/phase_vi_tweets/SUMMARY.md`
+- [x] `results/phase_vi_tweets/SUMMARY.md` -- DONE (written to disk, NOT committed per RULE 4 -- results/ stays local)
 
 ## Notes / decisions log
 - "Codes folder" = `/home/le/reputational-risk-pipeline` (confirmed with user)
