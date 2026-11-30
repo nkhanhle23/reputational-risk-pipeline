@@ -18,7 +18,7 @@ Branch: `tweets-enrichment`. Do not commit `data/` or `results/` per data protec
 - [x] `73_tweets_classification.ipynb` -- DONE. RULE 1a guard PASSED (max abs diff 1.8e-7). 1,305,987 tweets classified. Found+fixed a precision bug: iterrows() on numeric-only (tweet_id+scores) frame silently upcasts 18-19 digit tweet_id to float64, colliding distinct ids.
 - [x] `74_tweets_emotion_profiles.ipynb` + FREEZE_params.json -- DONE. RULE 1b guard PASSED. 8,532 primary firm-days (>=10 tweets). Fixed a check-cell bug (Series.between() returns False not NaN for NaN input, so fillna(0) was a no-op and wrongly failed on variant B's expected burn-in NaNs).
 - [x] `75_combined_peaks.ipynb` -- DONE. 98 news peaks, 416 tweet peaks (F x W, post burn-in). C3: 82 both / 16 news_only / 334 tweet_only. Median onset_lead_days=-1 (tweets lead). category_agree=52.4%. C1=405, C2=385 peaks (sanity-consistent with C3).
-- [ ] `76_peak_comparison_validation.ipynb` (includes `handread_tweet_peaks.csv`, blind LLM labelling pass)
+- [x] `76_peak_comparison_validation.ipynb` -- DONE. R1=True (0.847 vs placebo 0.786), R2=False (tweet_only 23.3% vs news_only 68.75% reputational-event rate, gap 45pp >> 10pp tolerance), R3=False (median lead -1, p=0.85 ns). VERDICT: Echo only. Price-chatter re-run not triggered (5.99% tweet_only peaks are price-move days, well under 50%). CORRECTION: earlier notes said 'tweets lead news' based on median onset_lead_days=-1 -- that was a sign-convention error; -1 actually means NEWS leads by 1 day on net (not significant either way).
 - [ ] `77_tweets_event_study.ipynb` (only if >=30 peaks/group, else descriptive table + stop)
 
 ## Phase 2: Finish
