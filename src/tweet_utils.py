@@ -172,3 +172,69 @@ def is_giveaway_pump(text: str) -> bool:
 
 def is_price_chatter(text: str) -> bool:
     return bool(PRICE_CHATTER_RE.search(text))
+
+
+# ---------------------------------------------------------------------------
+# Entity linking / ticker mapping (notebook 72)
+# ---------------------------------------------------------------------------
+
+# Dual share-class merge: the news pipeline (src note in TWEET_ENRICHMENT_SPEC.md) links
+# GOOG and GOOGL as independent tickers with no merge logic. Retail tweets tagging "$GOOG"
+# are commonly about Alphabet generally, regardless of share class, so for matching against
+# news peaks a GOOG tweet should be considered relevant to either GOOG or GOOGL news peaks.
+# This mapping has no existing precedent in the news pipeline -- new logic for the tweet side.
+TICKER_TO_NEWS_TICKERS = {
+    "GOOG": ["GOOG", "GOOGL"],
+}
+
+
+def map_ticker_to_news_tickers(ticker: str) -> list:
+    """Dual-class-aware mapping from a tweet's native ticker to the news ticker(s) it should
+    be compared against. Identity mapping for every ticker except GOOG."""
+    return TICKER_TO_NEWS_TICKERS.get(ticker, [ticker])
+
+
+# MSCI sector per ticker (from notebooks/data/00_raw/msci_world.csv, confirmed in the
+# codebase spec audit) -- avoids re-parsing the MSCI file just for this lookup.
+TICKER_SECTOR = {
+    "TSLA": "Consumer Discretionary",
+    "AAPL": "Information Technology",
+    "AMZN": "Consumer Discretionary",
+    "GOOG": "Communication",
+    "MSFT": "Information Technology",
+}
+
+# Verbatim from notebook 15's compute_context_similarity (cell 25) -- the sector-template
+# fallback used when no WikiData description is available (the path used here, since there is
+# no WikiData enrichment for tweets). Note "Information Technology" and "Communication" (the
+# real MSCI sector strings) do not exactly match these dict keys ("Technology",
+# "Communication Services") -- this mismatch exists in notebook 15 itself and is reproduced
+# here unchanged, not fixed, per "reuse exactly."
+SECTOR_DESCRIPTIONS = {
+    "Financials": "banking financial services insurance investment bank mortgage loans credit",
+    "Technology": "technology software hardware computer internet cloud AI digital tech",
+    "Health Care": "healthcare pharmaceutical medical biotech hospital drug medicine health",
+    "Consumer Discretionary": "retail consumer products entertainment automotive cars restaurant",
+    "Communication Services": "telecommunications media entertainment streaming publishing news broadcasting",
+    "Industrials": "industrial manufacturing aerospace defense machinery engineering construction",
+    "Consumer Staples": "food beverage tobacco household products groceries consumer goods",
+    "Energy": "oil gas energy petroleum refining fuel power",
+    "Materials": "chemicals metals mining materials steel aluminum copper",
+    "Real Estate": "real estate property REIT housing commercial residential",
+    "Utilities": "utilities electric gas water power energy infrastructure",
+}
+
+
+def sector_description_text(sector: str) -> str:
+    return SECTOR_DESCRIPTIONS.get(sector, sector + " industry business")
+
+
+def compute_context_similarity(entity_context: str, company_sector: str, bi_encoder) -> float:
+    """Verbatim port of notebook 15's compute_context_similarity (WikiData-less fallback
+    path only -- tweets have no per-entity WikiData description)."""
+    import numpy as np
+
+    company_text = sector_description_text(company_sector)
+    embeddings = bi_encoder.encode([entity_context, company_text], convert_to_numpy=True)
+    embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
+    return float(np.dot(embeddings[0], embeddings[1]))
